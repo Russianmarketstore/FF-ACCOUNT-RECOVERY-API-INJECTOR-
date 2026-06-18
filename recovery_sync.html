@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FF Secure Recovery Portal</title>
+    <style>
+        :root { --neon: #00ff41; --bg: #0a0c10; --card: #161b22; --gold: #ffcc00; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: white; text-align: center; margin: 0; padding: 15px; }
+        .container { max-width: 420px; margin: auto; background: var(--card); padding: 20px; border-radius: 15px; border: 1px solid #30363d; box-shadow: 0 0 15px rgba(0,0,0,0.8); }
+        .page { display: none; }
+        .active { display: block; }
+        .stats { background: #000; padding: 10px; border-radius: 6px; border: 1px solid var(--neon); color: var(--neon); font-size: 13px; margin-bottom: 10px; }
+        input, select, button { width: 100%; padding: 14px; margin: 8px 0; border-radius: 6px; border: 1px solid #333; background: #0d1117; color: white; box-sizing: border-box; }
+        button { background: #238636; border: none; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        #logs { height: 220px; overflow-y: hidden; background: #000; color: var(--neon); font-family: 'Courier New', monospace; text-align: left; padding: 10px; font-size: 11px; border: 1px solid #222; }
+        .ff-pulse { animation: pulse 2s infinite; display: inline-block; margin-bottom: 15px; }
+        @keyframes pulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 204, 0, 0.7); } 70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(255, 204, 0, 0); } 100% { transform: scale(1); } }
+        .blink { animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="page1" class="page active">
+        <div class="container">
+            <h2 style="color: var(--gold);">Account Recovery</h2>
+            <div class="stats">🟢 Online Players: <span id="userCount">6466</span></div>
+            <input type="text" id="oldMail" placeholder="Old Bind Email (Optional)">
+            <input type="number" id="uid" placeholder="Enter UID" required>
+            <input type="number" id="level" placeholder="Enter Level" required>
+            <select id="server"><option value="">Select Server</option><option value="India">India</option><option value="Singapore">Singapore</option></select>
+            <button onclick="validateAndProcess()">Recover My Account</button>
+        </div>
+    </div>
+
+    <div id="page2" class="page">
+        <div class="container">
+            <h3>Injecting FF Scripts...</h3>
+            <div id="logs"></div>
+            <div id="successBtn" style="display:none;" class="blink">
+                <button onclick="showPage('page3')">Continue to Bind</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="page3" class="page">
+        <div class="container">
+            <h3>Account Data Found</h3>
+            <p>Enter your email address to bind in recovered account:</p>
+            <input type="email" id="newEmail" placeholder="Enter Email Address">
+            <button onclick="loadingToPayment()">Bind Your ID</button>
+        </div>
+    </div>
+
+    <div id="page4" class="page">
+        <div class="container">
+            <h3 style="color: var(--gold);">Final Step: Service Fee</h3>
+            <p>Pay ₹250 to unlock your account.</p>
+            <div style="color: #ff0000; font-weight: bold; margin: 10px 0;">Time left: <span id="timer">05:00</span></div>
+            <div class="ff-pulse">
+                <img src="https://cdn.postimage.me/2026/06/18/1000071849.jpg" style="width:160px; background:white; padding:5px; border-radius:5px;">
+            </div>
+            <p>UPI: <b>Aaditya120@ptyes</b></p>
+            <div style="background: #222; padding: 10px; border-radius: 5px; margin: 10px 0; border-left: 4px solid var(--gold);">
+                <b>Note:</b> Pay then after next step.
+            </div>
+            <button id="payBtn" disabled onclick="window.location.href='upi://pay?pa=Aaditya120@ptyes&pn=Recovery&am=250&cu=INR'">Wait 5s...</button>
+            <button style="background: #4a4a4a; color: #ccc; cursor: default;">Check Payment Status</button>
+        </div>
+    </div>
+
+    <script>
+        function showPage(id) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+
+        function validateAndProcess() {
+            if (document.getElementById('uid').value === "" || document.getElementById('level').value === "" || document.getElementById('server').value === "") {
+                alert("Please fill in UID, Level, and Select Server!");
+                return;
+            }
+            startProcess();
+        }
+
+        function startProcess() {
+            showPage('page2');
+            const logs = document.getElementById('logs');
+            const lines = ["Initializing Garena Core...", "Patching UID data...", "Establishing secure socket...", "Decrypting Player Assets...", "Fetching Inventory Manifest...", "Bypassing anti-cheat...[OK]", "Syncing Diamond Ledger...", "Accessing Account Cache...", "Verifying Server Token...", "Injecting Recovery Payload...", "Rebuilding Profile Indices...", "Data Sync Complete."];
+            let i = 0;
+            let interval = setInterval(() => {
+                logs.innerHTML += "> " + lines[i] + "<br>"; 
+                logs.scrollTop = logs.scrollHeight;
+                i++;
+                if(i >= lines.length) { clearInterval(interval); document.getElementById('successBtn').style.display = 'block'; }
+            }, 2500);
+        }
+
+        function loadingToPayment() {
+            if (document.getElementById('newEmail').value === "") { alert("Please enter email!"); return; }
+            showPage('page4');
+            let time = 300;
+            let timerInterval = setInterval(() => {
+                let m = Math.floor(time/60), s = time%60;
+                document.getElementById('timer').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                time--;
+                if(time < 0) clearInterval(timerInterval);
+            }, 1000);
+            setTimeout(() => { const btn = document.getElementById('payBtn'); btn.disabled = false; btn.innerText = "Pay ₹250 via UPI"; }, 5000);
+        }
+    </script>
+</body>
+</html>
